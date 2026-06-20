@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -29,7 +30,7 @@
               type="text"
               id="city-input"
               name="city"
-              placeholder="Search city..."
+              placeholder="Search city or tap the map..."
               aria-label="City name"
               aria-autocomplete="list"
               aria-controls="suggestions"
@@ -71,33 +72,40 @@
 
     <!-- ── Welcome state ─────────────────────────────────── -->
     <div id="welcome" class="welcome-state">
-      <h1 class="welcome-heading">What's the weather<br>like today?</h1>
-      <p class="welcome-sub">Real-time day &amp; night across the globe — search any city below.</p>
 
-      <div class="globe-wrap" aria-label="Live day/night globe">
-        <canvas id="globe-canvas" class="globe-canvas" width="260" height="260"></canvas>
-        <div class="globe-legend">
-          <span class="legend-dot" style="background:#3c7fc8"></span><span>Day</span>
-          <span class="legend-dot" style="background:#64694a"></span><span>Dawn/Dusk</span>
-          <span class="legend-dot" style="background:#0f1e47"></span><span>Night</span>
-          <span class="legend-dot" style="background:#d2e6f5"></span><span>Polar ice</span>
-          <span class="legend-dot" style="background:#1a0d2e"></span><span>Polar night</span>
+      <!-- Full-size day/night world map -->
+      <div id="world-map" class="world-map" aria-label="Live day/night world map"></div>
+
+      <!-- Map legend + quick cities -->
+      <div class="map-footer">
+        <div class="map-legend">
+          <span class="map-legend-item">
+            <span class="legend-swatch" style="background:rgba(0,20,40,0.46)"></span>Night
+          </span>
+          <span class="map-legend-sep">·</span>
+          <span class="map-legend-item">
+            <span class="legend-swatch" style="background:rgba(0,24,53,0.20)"></span>Twilight
+          </span>
+          <span class="map-legend-sep">·</span>
+          <span class="map-legend-item">☀ Sub-solar point</span>
+          <span class="map-legend-sep">·</span>
+          <span class="map-legend-item map-hint-inline">Tap anywhere for weather</span>
         </div>
-        <p class="globe-hint">Drag to rotate</p>
+
+        <div class="quick-cities">
+          <button class="quick-city" data-city="Mumbai">Mumbai</button>
+          <button class="quick-city" data-city="Delhi">Delhi</button>
+          <button class="quick-city" data-city="Bangalore">Bangalore</button>
+          <button class="quick-city" data-city="Chennai">Chennai</button>
+          <button class="quick-city" data-city="Kolkata">Kolkata</button>
+          <button class="quick-city" data-city="Hyderabad">Hyderabad</button>
+          <button class="quick-city" data-city="Pune">Pune</button>
+          <button class="quick-city" data-city="Jaipur">Jaipur</button>
+          <button class="quick-city" data-city="Ahmedabad">Ahmedabad</button>
+          <button class="quick-city" data-city="Kochi">Kochi</button>
+        </div>
       </div>
 
-      <div class="quick-cities">
-        <button class="quick-city" data-city="Mumbai">Mumbai</button>
-        <button class="quick-city" data-city="Delhi">Delhi</button>
-        <button class="quick-city" data-city="Bangalore">Bangalore</button>
-        <button class="quick-city" data-city="Chennai">Chennai</button>
-        <button class="quick-city" data-city="Kolkata">Kolkata</button>
-        <button class="quick-city" data-city="Hyderabad">Hyderabad</button>
-        <button class="quick-city" data-city="Pune">Pune</button>
-        <button class="quick-city" data-city="Jaipur">Jaipur</button>
-        <button class="quick-city" data-city="Ahmedabad">Ahmedabad</button>
-        <button class="quick-city" data-city="Kochi">Kochi</button>
-      </div>
     </div>
 
     <!-- ── Skeleton loader ───────────────────────────────── -->
@@ -119,7 +127,6 @@
     <!-- ── Weather display ──────────────────────────────── -->
     <div id="weather-card" class="weather-display hidden">
 
-      <!-- Hero: condition → icon → temp → location -->
       <div class="hero">
         <div class="sun-orb" aria-hidden="true"></div>
         <p id="weather-description" class="condition-text"></p>
@@ -145,7 +152,6 @@
         </div>
       </div>
 
-      <!-- Stats bar: horizontal 4-column at the bottom -->
       <div class="stats-bar">
         <div class="stat-item">
           <span class="stat-label">Humidity</span>
@@ -154,9 +160,7 @@
             <span class="stat-unit">%</span>
           </div>
         </div>
-
         <div class="stat-div" aria-hidden="true"></div>
-
         <div class="stat-item">
           <span class="stat-label">Feels Like</span>
           <div class="stat-value-row">
@@ -164,9 +168,7 @@
             <span class="stat-unit feels-unit">°C</span>
           </div>
         </div>
-
         <div class="stat-div" aria-hidden="true"></div>
-
         <div class="stat-item">
           <span class="stat-label">Wind</span>
           <div class="stat-value-row">
@@ -174,9 +176,7 @@
             <span class="stat-unit">km/h</span>
           </div>
         </div>
-
         <div class="stat-div" aria-hidden="true"></div>
-
         <div class="stat-item">
           <span class="stat-label">UV Index</span>
           <div class="stat-value-row">
@@ -209,7 +209,8 @@
   </div>
   <!-- /app-shell -->
 
-  <script src="/static/globe.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/worldmap.js"></script>
   <script src="/static/script.js"></script>
 </body>
 </html>

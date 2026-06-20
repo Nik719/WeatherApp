@@ -1084,6 +1084,7 @@ function applyColorScheme(scheme) {
   document.body.dataset.colorScheme = scheme;
   themeToggle.innerHTML = scheme === 'dark' ? MOON_SVG : SUN_SVG;
   themeToggle.setAttribute('aria-label', scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  if (window._worldMap) window._worldMap.setColorScheme(scheme === 'light');
 }
 
 themeToggle.addEventListener('click', () => {
@@ -1109,9 +1110,12 @@ renderRecents();
 document.querySelectorAll('.unit-btn').forEach(btn =>
   btn.classList.toggle('active', btn.dataset.unit === activeUnit));
 
-/* ── 3D Globe ───────────────────────────────────────────── */
-const globeCanvas = document.getElementById('globe-canvas');
-let _globe = null;
-if (globeCanvas && window.WeatherGlobe) {
-  _globe = new WeatherGlobe(globeCanvas);
+/* ── World Map ──────────────────────────────────────────── */
+const mapEl = document.getElementById('world-map');
+if (mapEl && window.WorldMap) {
+  window._worldMap = new WorldMap(mapEl);
+  window._worldMap.onSelect = (lat, lng) => {
+    cityInput.value = '';
+    fetchWeather(`${lat.toFixed(4)},${lng.toFixed(4)}`);
+  };
 }
