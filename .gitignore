@@ -39,3 +39,4 @@ htmlcov/
 # Flask
 instance/
 flask_session/
+.vercel

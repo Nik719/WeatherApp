@@ -142,71 +142,76 @@ class WeatherBackground {
     }
   }
 
+  get isLight() { return document.body.dataset.colorScheme === 'light'; }
+
   /* ── SUNNY ───────────────────────────────────────────────── */
   drawSunny() {
     const { ctx, w, h, mx, my, particles } = this;
+    const light = this.isLight;
 
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0,    '#6e3e08');   // deep amber at zenith
-    sky.addColorStop(0.45, '#a86018');   // warm mid-sky
-    sky.addColorStop(1,    '#c98828');   // bright horizon — matches Figma palette
+    if (light) {
+      sky.addColorStop(0,    '#0d47a1');
+      sky.addColorStop(0.5,  '#1976d2');
+      sky.addColorStop(1,    '#64b5f6');
+    } else {
+      sky.addColorStop(0,    '#6e3e08');
+      sky.addColorStop(0.45, '#a86018');
+      sky.addColorStop(1,    '#c98828');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Sun drifts slightly with mouse
     const sx = w * 0.72 + (mx - 0.5) * 50;
     const sy = h * 0.18 + (my - 0.5) * 25;
 
-    // Outer corona
+    const coronaC0 = light ? 'rgba(255,236,64,0.18)' : 'rgba(251,191,36,0.09)';
+    const coronaC1 = light ? 'rgba(255,200,40,0.07)' : 'rgba(251,130,60,0.04)';
     const corona = ctx.createRadialGradient(sx, sy, 40, sx, sy, 280);
-    corona.addColorStop(0, 'rgba(251,191,36,0.09)');
-    corona.addColorStop(0.5, 'rgba(251,130,60,0.04)');
+    corona.addColorStop(0, coronaC0);
+    corona.addColorStop(0.5, coronaC1);
     corona.addColorStop(1, 'transparent');
     ctx.fillStyle = corona;
     ctx.beginPath(); ctx.arc(sx, sy, 280, 0, Math.PI * 2); ctx.fill();
 
-    // Rotating rays
     const t = Date.now() / 9000;
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(t);
+    const rayColor = light ? 'rgba(255,230,50,0.28)' : 'rgba(251,191,36,0.14)';
     for (let i = 0; i < 14; i++) {
-      const a   = (i / 14) * Math.PI * 2;
-      const lo  = 52 + Math.sin(Date.now() / 1400 + i * 0.9) * 4;
-      const hi  = 78 + Math.sin(Date.now() / 1400 + i * 0.9) * 4;
+      const a  = (i / 14) * Math.PI * 2;
+      const lo = 52 + Math.sin(Date.now() / 1400 + i * 0.9) * 4;
+      const hi = 78 + Math.sin(Date.now() / 1400 + i * 0.9) * 4;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * lo, Math.sin(a) * lo);
       ctx.lineTo(Math.cos(a) * hi, Math.sin(a) * hi);
-      ctx.strokeStyle = 'rgba(251,191,36,0.14)';
+      ctx.strokeStyle = rayColor;
       ctx.lineWidth   = 2.5;
       ctx.stroke();
     }
     ctx.restore();
 
-    // Sun core
     const core = ctx.createRadialGradient(sx, sy, 0, sx, sy, 48);
-    core.addColorStop(0, 'rgba(255,252,210,0.92)');
-    core.addColorStop(0.45, 'rgba(251,191,36,0.55)');
-    core.addColorStop(1, 'transparent');
+    core.addColorStop(0,    'rgba(255,252,210,0.96)');
+    core.addColorStop(0.45, light ? 'rgba(255,220,30,0.75)' : 'rgba(251,191,36,0.55)');
+    core.addColorStop(1,    'transparent');
     ctx.fillStyle = core;
     ctx.beginPath(); ctx.arc(sx, sy, 48, 0, Math.PI * 2); ctx.fill();
 
-    // Drifting pollen / dust particles
+    const dustColor = light ? 'rgba(200,240,255,0.55)' : 'rgba(255,235,160,0.65)';
     particles.forEach(p => {
       const dx   = mx * w - p.x;
       const dy   = my * h - p.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 130) {
-        p.vx -= (dx / dist) * 0.08;
-        p.vy -= (dy / dist) * 0.08;
-      }
+      if (dist < 130) { p.vx -= (dx / dist) * 0.08; p.vy -= (dy / dist) * 0.08; }
       p.vx *= 0.992; p.vy *= 0.992;
       p.x  += p.vx;  p.y  += p.vy;
       if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; }
       if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,235,160,${p.o * 0.65})`; // cream-gold dust, visible on amber bg
+      ctx.fillStyle = dustColor.replace('0.55)', `${p.o * 0.7})`).replace('0.65)', `${p.o * 0.7})`);
       ctx.fill();
     });
   }
@@ -214,14 +219,22 @@ class WeatherBackground {
   /* ── RAIN ────────────────────────────────────────────────── */
   drawRain() {
     const { ctx, w, h, mx, particles } = this;
+    const light = this.isLight;
 
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#040710');
-    sky.addColorStop(1, '#08101e');
+    if (light) {
+      sky.addColorStop(0, '#8fa8bc');
+      sky.addColorStop(1, '#b0c4d4');
+    } else {
+      sky.addColorStop(0, '#040710');
+      sky.addColorStop(1, '#08101e');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    const windX = (mx - 0.5) * 5;   // angle controlled by mouse X
+    const dropColor = light ? [10, 30, 60] : [140, 185, 220];
+    const dropOpMul = light ? 1.2 : 1;
+    const windX = (mx - 0.5) * 5;
     particles.forEach(p => {
       p.x += windX; p.y += p.speed;
       if (p.y > h) { p.y = -p.len; p.x = Math.random() * w; }
@@ -229,24 +242,25 @@ class WeatherBackground {
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x - windX * 2, p.y - p.len);
-      ctx.strokeStyle = `rgba(140,185,220,${p.o})`;
-      ctx.lineWidth   = 0.8;
+      ctx.strokeStyle = `rgba(${dropColor[0]},${dropColor[1]},${dropColor[2]},${Math.min(p.o * dropOpMul, 0.7)})`;
+      ctx.lineWidth   = light ? 1 : 0.8;
       ctx.stroke();
     });
-    this.drawRipples();
+    this.drawRipples(light);
   }
 
-  drawRipples() {
+  drawRipples(light = false) {
     const { ctx, w, h } = this;
     const t = Date.now() / 1000;
+    const rc = light ? '15,35,65' : '140,185,220';
     for (let i = 0; i < 6; i++) {
       const rx    = w * (i * 0.18 + 0.05);
       const ry    = h * 0.96;
       const phase = (t + i * 0.65) % 2;
-      const alpha = Math.max(0, 0.14 - phase * 0.07);
+      const alpha = Math.max(0, 0.18 - phase * 0.09);
       ctx.beginPath();
       ctx.ellipse(rx, ry, phase * 38 + 4, (phase * 38 + 4) * 0.28, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(140,185,220,${alpha})`;
+      ctx.strokeStyle = `rgba(${rc},${alpha})`;
       ctx.lineWidth   = 0.9;
       ctx.stroke();
     }
@@ -255,22 +269,27 @@ class WeatherBackground {
   /* ── THUNDER ─────────────────────────────────────────────── */
   drawThunder() {
     const { ctx, w, h, mx, particles } = this;
+    const light = this.isLight;
 
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#020408');
-    sky.addColorStop(1, '#05080e');
+    if (light) {
+      sky.addColorStop(0, '#3a4050');
+      sky.addColorStop(1, '#505868');
+    } else {
+      sky.addColorStop(0, '#020408');
+      sky.addColorStop(1, '#05080e');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Flash overlay
     if (this.flashAlpha > 0) {
       ctx.fillStyle = `rgba(190,210,255,${this.flashAlpha * 0.18})`;
       ctx.fillRect(0, 0, w, h);
       this.flashAlpha = Math.max(0, this.flashAlpha - 0.04);
     }
 
-    // Heavy rain
     const windX = (mx - 0.5) * 6;
+    const dropColor = light ? '10,25,50' : '120,165,210';
     particles.forEach(p => {
       p.x += windX; p.y += p.speed;
       if (p.y > h) { p.y = -p.len; p.x = Math.random() * w; }
@@ -278,11 +297,11 @@ class WeatherBackground {
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x - windX * 2, p.y - p.len);
-      ctx.strokeStyle = `rgba(120,165,210,${p.o})`;
+      ctx.strokeStyle = `rgba(${dropColor},${p.o})`;
       ctx.lineWidth   = 0.7;
       ctx.stroke();
     });
-    this.drawRipples();
+    this.drawRipples(light);
 
     // Draw current bolt
     if (this.lightning) {
@@ -336,23 +355,26 @@ class WeatherBackground {
   /* ── SNOW ────────────────────────────────────────────────── */
   drawSnow() {
     const { ctx, w, h, mx, my, particles } = this;
+    const light = this.isLight;
 
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#06090f');
-    sky.addColorStop(1, '#0b1020');
+    if (light) {
+      sky.addColorStop(0, '#8dafc8');
+      sky.addColorStop(1, '#c0d8ea');
+    } else {
+      sky.addColorStop(0, '#06090f');
+      sky.addColorStop(1, '#0b1020');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
+    const flakeColor = light ? '30,55,90' : '200,218,255';
     const t = Date.now() / 1000;
     particles.forEach(p => {
-      // Repel from cursor
       const dx   = mx * w - p.x;
       const dy   = my * h - p.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 90) {
-        p.vx -= (dx / dist) * 0.06;
-        p.vy -= (dy / dist) * 0.025;
-      }
+      if (dist < 90) { p.vx -= (dx / dist) * 0.06; p.vy -= (dy / dist) * 0.025; }
       p.vx *= 0.97; p.vy = Math.max(0.1, p.vy * 0.98);
       p.x  += p.vx + Math.sin(t + p.phase) * 0.28;
       p.y  += p.vy;
@@ -360,14 +382,14 @@ class WeatherBackground {
       if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(200,218,255,${p.o})`;
+      ctx.fillStyle = `rgba(${flakeColor},${light ? p.o * 0.7 : p.o})`;
       ctx.fill();
     });
 
-    // Ground mist
+    const mistStop = light ? 'rgba(160,190,215,0.18)' : 'rgba(140,165,200,0.07)';
     const mist = ctx.createLinearGradient(0, h * 0.84, 0, h);
     mist.addColorStop(0, 'transparent');
-    mist.addColorStop(1, 'rgba(140,165,200,0.07)');
+    mist.addColorStop(1, mistStop);
     ctx.fillStyle = mist;
     ctx.fillRect(0, 0, w, h);
   }
@@ -375,23 +397,24 @@ class WeatherBackground {
   /* ── FOG ─────────────────────────────────────────────────── */
   drawFog() {
     const { ctx, w, h, mx, my, particles } = this;
+    const light = this.isLight;
 
-    ctx.fillStyle = '#090b0f';
+    ctx.fillStyle = light ? '#b8c4cc' : '#090b0f';
     ctx.fillRect(0, 0, w, h);
 
+    const fogRGB = light ? '230,238,244' : '175,185,195';
     particles.forEach(p => {
       p.x += p.spd;
       if (p.x > w + p.rw / 2) p.x = -p.rw / 2;
       if (p.x < -p.rw / 2)    p.x = w + p.rw / 2;
 
-      // Part the fog near cursor
       const dx   = mx * w - p.x;
       const dy   = my * h - p.y;
       const dist = Math.hypot(dx, dy);
       const opac = dist < 160 ? p.o * (dist / 160) : p.o;
 
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.rw / 2);
-      g.addColorStop(0, `rgba(175,185,195,${opac})`);
+      g.addColorStop(0, `rgba(${fogRGB},${light ? opac * 1.8 : opac})`);
       g.addColorStop(1, 'transparent');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -403,8 +426,16 @@ class WeatherBackground {
   /* ── NIGHT ───────────────────────────────────────────────── */
   drawNight() {
     const { ctx, w, h, mx, my, particles } = this;
+    const light = this.isLight;
 
-    ctx.fillStyle = '#020307';
+    if (light) {
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#0d1a35');
+      sky.addColorStop(1, '#1a2d50');
+      ctx.fillStyle = sky;
+    } else {
+      ctx.fillStyle = '#020307';
+    }
     ctx.fillRect(0, 0, w, h);
 
     const t = Date.now() / 1000;
@@ -469,37 +500,44 @@ class WeatherBackground {
   /* ── CLOUDY ──────────────────────────────────────────────── */
   drawCloudy() {
     const { ctx, w, h, mx, my, clouds } = this;
+    const light = this.isLight;
 
-    ctx.fillStyle = '#0d1820'; // dark steel-blue overcast sky
+    if (light) {
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#6890b0');
+      sky.addColorStop(1, '#90aec8');
+      ctx.fillStyle = sky;
+    } else {
+      ctx.fillStyle = '#0d1820';
+    }
     ctx.fillRect(0, 0, w, h);
 
     clouds.forEach(c => {
-      const dx   = mx * w - c.x;
-      const dy   = my * h - c.y;
-      const dist = Math.hypot(dx, dy);
+      const dx    = mx * w - c.x;
+      const dy    = my * h - c.y;
+      const dist  = Math.hypot(dx, dy);
       const nudge = dist < 220 ? -(dx / dist) * 0.18 : 0;
-
       c.x += c.spd + nudge;
       if (c.x > w + 250) c.x = -250;
       if (c.x < -250)    c.x = w + 250;
-
-      this.drawCloudShape(c.x, c.y, c.scale, c.o);
+      this.drawCloudShape(c.x, c.y, c.scale, c.o, light);
     });
   }
 
-  drawCloudShape(x, y, scale, alpha) {
+  drawCloudShape(x, y, scale, alpha, light = false) {
     const { ctx } = this;
     const r = 65 * scale;
+    const cloudRGB = light ? '230,240,250' : '145,155,170';
     const blobs = [
-      [0,    0,    r],
-      [r*0.6,-r*0.3, r*0.72],
-      [-r*0.6,-r*0.2, r*0.78],
-      [r*1.15, r*0.1, r*0.58],
-      [-r*1.0,-r*0.1, r*0.52],
+      [0,       0,       r],
+      [r*0.6,  -r*0.3,  r*0.72],
+      [-r*0.6, -r*0.2,  r*0.78],
+      [r*1.15,  r*0.1,  r*0.58],
+      [-r*1.0, -r*0.1,  r*0.52],
     ];
     blobs.forEach(([ox, oy, or]) => {
       const g = ctx.createRadialGradient(x+ox, y+oy, 0, x+ox, y+oy, or);
-      g.addColorStop(0, `rgba(145,155,170,${alpha})`);
+      g.addColorStop(0, `rgba(${cloudRGB},${light ? alpha * 2.5 : alpha})`);
       g.addColorStop(1, 'transparent');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -512,8 +550,13 @@ class WeatherBackground {
   drawDefault() {
     const { ctx, w, h } = this;
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#04040a');
-    sky.addColorStop(1, '#0a0a12');
+    if (this.isLight) {
+      sky.addColorStop(0, '#c8d8e8');
+      sky.addColorStop(1, '#dce8f5');
+    } else {
+      sky.addColorStop(0, '#04040a');
+      sky.addColorStop(1, '#0a0a12');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
   }
@@ -543,6 +586,7 @@ const welcomeEl     = document.getElementById('welcome');
 const suggestionsEl = document.getElementById('suggestions');
 const chartPanel    = document.getElementById('chart-panel');
 const forecastStrip = document.getElementById('forecast-strip');
+const themeToggle   = document.getElementById('theme-toggle');
 
 /* ── Background canvas ───────────────────────────────────── */
 const bgCanvas = new WeatherBackground(document.getElementById('bg-canvas'));
@@ -899,13 +943,19 @@ function drawHourlyChart(d, metric) {
   line.setAttribute('stroke-linejoin', 'round');
   svg.appendChild(line);
 
+  const isLight = document.body.dataset.colorScheme === 'light';
+  const txtColor  = isLight ? 'rgba(17,24,39,0.82)' : 'rgba(255,255,255,0.82)';
+  const timeColor = isLight ? 'rgba(17,24,39,0.45)' : 'rgba(255,255,255,0.4)';
+  const nowColor  = isLight ? 'rgba(17,24,39,0.75)' : 'rgba(255,255,255,0.75)';
+  const markColor = isLight ? 'rgba(0,0,0,0.15)'    : 'rgba(255,255,255,0.2)';
+
   // Current hour marker
   const curHour = parseInt(d.local_time.split(' ')[1]);
   if (curHour >= 0 && curHour < 24) {
     const vl = document.createElementNS(ns, 'line');
     vl.setAttribute('x1', xOf(curHour)); vl.setAttribute('y1', padT - 4);
     vl.setAttribute('x2', xOf(curHour)); vl.setAttribute('y2', H - padB + 4);
-    vl.setAttribute('stroke', 'rgba(255,255,255,0.2)');
+    vl.setAttribute('stroke', markColor);
     vl.setAttribute('stroke-width', '1');
     vl.setAttribute('stroke-dasharray', '3 3');
     svg.appendChild(vl);
@@ -925,10 +975,10 @@ function drawHourlyChart(d, metric) {
     vTxt.setAttribute('x', x); vTxt.setAttribute('y', y - 7);
     vTxt.setAttribute('text-anchor', 'middle');
     vTxt.setAttribute('font-size', '9.5');
-    vTxt.setAttribute('fill', 'rgba(255,255,255,0.82)');
+    vTxt.setAttribute('fill', txtColor);
     vTxt.setAttribute('font-weight', '600');
     vTxt.textContent = metric === 'temp'
-      ? Math.round(v) + (c ? '°' : '°')
+      ? Math.round(v) + '°'
       : metric === 'precip' ? v.toFixed(1)
       : Math.round(v);
     svg.appendChild(vTxt);
@@ -937,7 +987,7 @@ function drawHourlyChart(d, metric) {
     tTxt.setAttribute('x', x); tTxt.setAttribute('y', H - 6);
     tTxt.setAttribute('text-anchor', 'middle');
     tTxt.setAttribute('font-size', '9');
-    tTxt.setAttribute('fill', i === curHour ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.4)');
+    tTxt.setAttribute('fill', i === curHour ? nowColor : timeColor);
     tTxt.textContent = i === 0 ? 'Now' : fmtHour(hr);
     svg.appendChild(tTxt);
   }
@@ -1013,8 +1063,55 @@ function enableBtn() {
 function show(el) { el.classList.remove('hidden'); }
 function hide(el) { el.classList.add('hidden'); }
 
+/* ── Dark / light mode ───────────────────────────────────── */
+let colorScheme = localStorage.getItem('color-scheme') || 'dark';
+
+const MOON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+</svg>`;
+
+const SUN_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="12" cy="12" r="5"/>
+  <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+  <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+</svg>`;
+
+function applyColorScheme(scheme) {
+  document.body.dataset.colorScheme = scheme;
+  themeToggle.innerHTML = scheme === 'dark' ? MOON_SVG : SUN_SVG;
+  themeToggle.setAttribute('aria-label', scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+}
+
+themeToggle.addEventListener('click', () => {
+  colorScheme = colorScheme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('color-scheme', colorScheme);
+  applyColorScheme(colorScheme);
+  if (lastData) drawHourlyChart(lastData, activeChart);
+});
+
+/* ── Quick city chips ────────────────────────────────────── */
+document.querySelectorAll('.quick-city').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const city = btn.dataset.city;
+    cityInput.value = city;
+    fetchWeather(city);
+  });
+});
+
 /* ── Init ────────────────────────────────────────────────── */
 initNoise();
+applyColorScheme(colorScheme);
 renderRecents();
 document.querySelectorAll('.unit-btn').forEach(btn =>
   btn.classList.toggle('active', btn.dataset.unit === activeUnit));
+
+/* ── 3D Globe ───────────────────────────────────────────── */
+const globeCanvas = document.getElementById('globe-canvas');
+let _globe = null;
+if (globeCanvas && window.WeatherGlobe) {
+  _globe = new WeatherGlobe(globeCanvas);
+}

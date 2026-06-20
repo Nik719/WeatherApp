@@ -50,6 +50,9 @@
         <button class="unit-btn active" data-unit="c">°C</button>
         <button class="unit-btn" data-unit="f">°F</button>
       </div>
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="Switch to light mode">
+        <!-- icon injected by JS -->
+      </button>
     </div>
 
     <!-- ── Recent searches ──────────────────────────────── -->
@@ -68,12 +71,33 @@
 
     <!-- ── Welcome state ─────────────────────────────────── -->
     <div id="welcome" class="welcome-state">
-      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>
-      </svg>
-      <p class="welcome-heading">Check the weather</p>
-      <p class="welcome-sub">Search any city to see live conditions</p>
+      <h1 class="welcome-heading">What's the weather<br>like today?</h1>
+      <p class="welcome-sub">Real-time day &amp; night across the globe — search any city below.</p>
+
+      <div class="globe-wrap" aria-label="Live day/night globe">
+        <canvas id="globe-canvas" class="globe-canvas" width="260" height="260"></canvas>
+        <div class="globe-legend">
+          <span class="legend-dot" style="background:#3c7fc8"></span><span>Day</span>
+          <span class="legend-dot" style="background:#64694a"></span><span>Dawn/Dusk</span>
+          <span class="legend-dot" style="background:#0f1e47"></span><span>Night</span>
+          <span class="legend-dot" style="background:#d2e6f5"></span><span>Polar ice</span>
+          <span class="legend-dot" style="background:#1a0d2e"></span><span>Polar night</span>
+        </div>
+        <p class="globe-hint">Drag to rotate</p>
+      </div>
+
+      <div class="quick-cities">
+        <button class="quick-city" data-city="Mumbai">Mumbai</button>
+        <button class="quick-city" data-city="Delhi">Delhi</button>
+        <button class="quick-city" data-city="Bangalore">Bangalore</button>
+        <button class="quick-city" data-city="Chennai">Chennai</button>
+        <button class="quick-city" data-city="Kolkata">Kolkata</button>
+        <button class="quick-city" data-city="Hyderabad">Hyderabad</button>
+        <button class="quick-city" data-city="Pune">Pune</button>
+        <button class="quick-city" data-city="Jaipur">Jaipur</button>
+        <button class="quick-city" data-city="Ahmedabad">Ahmedabad</button>
+        <button class="quick-city" data-city="Kochi">Kochi</button>
+      </div>
     </div>
 
     <!-- ── Skeleton loader ───────────────────────────────── -->
@@ -185,6 +209,7 @@
   </div>
   <!-- /app-shell -->
 
+  <script src="/static/globe.js"></script>
   <script src="/static/script.js"></script>
 </body>
 </html>

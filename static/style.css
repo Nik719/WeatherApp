@@ -27,7 +27,7 @@
   --accent:      rgba(255,255,255,0.85);
 }
 
-/* ── Weather condition accents (UV badge colour) ─────────── */
+/* ── Weather condition accents ───────────────────────────── */
 body[data-theme="sunny"]   { --accent: #fde68a; }
 body[data-theme="cloudy"]  { --accent: #93c5fd; }
 body[data-theme="rain"]    { --accent: #38bdf8; }
@@ -35,6 +35,76 @@ body[data-theme="snow"]    { --accent: #bae6fd; }
 body[data-theme="thunder"] { --accent: #c084fc; }
 body[data-theme="fog"]     { --accent: #94a3b8; }
 body[data-theme="night"]   { --accent: #818cf8; }
+
+/* ── Light mode ──────────────────────────────────────────── */
+body[data-color-scheme="light"] {
+  background: #e8f0f8;
+  color: #111827;
+  --text:       #111827;
+  --text-sub:   rgba(17,24,39,0.68);
+  --text-muted: rgba(17,24,39,0.40);
+  --border:     rgba(0,0,0,0.09);
+  --border-hi:  rgba(0,0,0,0.18);
+  --surface:    rgba(255,255,255,0.72);
+  --surface-hi: rgba(255,255,255,0.90);
+  --overlay:    rgba(255,255,255,0.62);
+  --skel-base:  rgba(0,0,0,0.06);
+  --skel-shine: rgba(0,0,0,0.11);
+  --accent:     #2563eb;
+}
+
+/* Weather theme accents in light mode */
+body[data-color-scheme="light"][data-theme="sunny"]   { --accent: #d97706; }
+body[data-color-scheme="light"][data-theme="cloudy"]  { --accent: #3b82f6; }
+body[data-color-scheme="light"][data-theme="rain"]    { --accent: #0369a1; }
+body[data-color-scheme="light"][data-theme="snow"]    { --accent: #0284c7; }
+body[data-color-scheme="light"][data-theme="thunder"] { --accent: #6d28d9; }
+body[data-color-scheme="light"][data-theme="fog"]     { --accent: #475569; }
+body[data-color-scheme="light"][data-theme="night"]   { --accent: #4f46e5; }
+
+/* Search bar — clearly white in light mode */
+body[data-color-scheme="light"] .search-row {
+  background: rgba(255,255,255,0.85);
+  border-color: rgba(0,0,0,0.09);
+}
+body[data-color-scheme="light"] .search-row:focus-within {
+  background: rgba(255,255,255,0.96);
+  border-color: rgba(0,0,0,0.18);
+}
+body[data-color-scheme="light"] #city-input::placeholder { color: rgba(17,24,39,0.35); }
+body[data-color-scheme="light"] #search-btn { background: rgba(0,0,0,0.05); }
+body[data-color-scheme="light"] #search-btn:hover:not(:disabled) { background: rgba(0,0,0,0.10); }
+
+/* Weather card — transparent glass */
+body[data-color-scheme="light"] .weather-display {
+  background: rgba(255,255,255,0.28);
+  border-color: rgba(255,255,255,0.55);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+  backdrop-filter: blur(48px);
+  -webkit-backdrop-filter: blur(48px);
+}
+body[data-color-scheme="light"] .stats-bar {
+  background: rgba(255,255,255,0.22);
+  border-top-color: rgba(0,0,0,0.07);
+}
+body[data-color-scheme="light"] .chart-panel,
+body[data-color-scheme="light"] .forecast-strip {
+  background: rgba(255,255,255,0.82);
+  border-color: rgba(0,0,0,0.07);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+body[data-color-scheme="light"] .forecast-day:hover  { background: rgba(0,0,0,0.03); }
+body[data-color-scheme="light"] .forecast-day        { border-right-color: rgba(0,0,0,0.06); }
+body[data-color-scheme="light"] .stat-item           { border-bottom-color: rgba(0,0,0,0.06); }
+body[data-color-scheme="light"] .chart-tabs          { border-bottom-color: rgba(0,0,0,0.07); }
+
+body[data-color-scheme="light"] .globe-canvas {
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08),
+              0 8px 32px rgba(0,0,0,0.20),
+              0 0 40px rgba(60,100,200,0.12);
+}
+
+/* canvas stays full opacity — colors are swapped in JS */
 
 /* ── Base ───────────────────────────────────────────────── */
 html { height: 100%; }
@@ -209,6 +279,24 @@ body {
   text-overflow: ellipsis;
 }
 
+/* ── Theme toggle button ─────────────────────────────────── */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.2s;
+}
+.theme-toggle-btn:hover { background: var(--surface-hi); color: var(--text); border-color: var(--border-hi); }
+.theme-toggle-btn:active { transform: scale(0.88); }
+
 /* ── Unit toggle ────────────────────────────────────────── */
 .unit-toggle {
   display: flex;
@@ -319,25 +407,93 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0;
   text-align: center;
-  padding: 2rem 1rem;
+  padding: 2rem 1rem 3rem;
 }
-.welcome-state svg {
-  color: rgba(255,255,255,0.08);
-  margin-bottom: 0.4rem;
+
+.globe-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
 }
-.welcome-heading {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.55);
-  letter-spacing: -0.01em;
+
+.globe-canvas {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08),
+              0 8px 40px rgba(0,0,0,0.55),
+              0 0 60px rgba(60,120,255,0.18);
+  cursor: grab;
+  display: block;
 }
-.welcome-sub {
-  font-size: 0.8rem;
+.globe-canvas:active { cursor: grabbing; }
+
+.globe-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: var(--text-sub);
+  max-width: 280px;
+}
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.globe-hint {
+  font-size: 0.68rem;
   color: var(--text-muted);
-  line-height: 1.5;
+  margin: 0;
 }
+
+.welcome-heading {
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+
+.welcome-sub {
+  font-size: 0.82rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+  margin: 0 0 1.2rem;
+}
+
+.quick-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+  max-width: 340px;
+}
+
+.quick-city {
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.quick-city:hover  { background: var(--surface-hi); color: var(--text); border-color: var(--border-hi); }
+.quick-city:active { transform: scale(0.94); }
 
 /* ── Skeleton loader ────────────────────────────────────── */
 .skeleton-state {
@@ -520,10 +676,10 @@ body[data-theme="sunny"] .sun-orb {
 .stats-bar {
   display: flex;
   align-items: stretch;
-  background: var(--overlay);
+  background: rgba(0,0,0,0.12);
   border-top: 1px solid var(--border);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
   flex-shrink: 0;
   /* bleed to the viewport edges (cancel app-shell padding) */
   margin: 0 -1.25rem;
@@ -699,6 +855,21 @@ body[data-theme="sunny"] .sun-orb {
   line-height: 1;
 }
 
+/* ── Light mode element overrides ───────────────────────── */
+body[data-color-scheme="light"] .suggestions {
+  background: rgba(255,255,255,0.97);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.14);
+}
+body[data-color-scheme="light"] .suggestion-item:hover,
+body[data-color-scheme="light"] .suggestion-item.active {
+  background: rgba(0,0,0,0.04);
+}
+body[data-color-scheme="light"] .error-box {
+  background: rgba(239,68,68,0.08);
+  color: #b91c1c;
+}
+body[data-color-scheme="light"] .error-box svg { color: #dc2626; }
+
 /* ── Animations ─────────────────────────────────────────── */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(10px); }
@@ -746,9 +917,9 @@ body[data-theme="sunny"] .sun-orb {
     border: 1px solid var(--border);
     border-radius: 24px;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.18);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(48px);
+    -webkit-backdrop-filter: blur(48px);
     margin-bottom: 2rem;
   }
 
@@ -773,7 +944,7 @@ body[data-theme="sunny"] .sun-orb {
     padding: 0;
     padding-bottom: 0;
     border-top: none;
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(255,255,255,0.05);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -814,7 +985,7 @@ body[data-theme="sunny"] .sun-orb {
   /* ── Welcome / error state ──────────────────────────────── */
   .welcome-state {
     flex: none;
-    padding: 6rem 1rem;
+    padding: 5rem 1rem 6rem;
   }
 
   /* ── Chart + forecast on desktop ────────────────────────── */
