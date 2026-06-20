@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+
+    <!-- ── Top bar: search + unit toggle ─────────────────── -->
+    <div class="topbar">
+      <div class="search-wrapper">
+        <form id="weather-form" autocomplete="off">
+          <div class="search-row">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              placeholder="Search city..."
+              aria-label="City name"
+              aria-autocomplete="list"
+              aria-controls="suggestions"
+              required
+            />
+            <button type="submit" id="search-btn" aria-label="Search">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div id="suggestions" class="suggestions hidden" role="listbox" aria-label="City suggestions"></div>
+      </div>
+      <div class="unit-toggle" role="group" aria-label="Temperature unit">
+        <button class="unit-btn active" data-unit="c">°C</button>
+        <button class="unit-btn" data-unit="f">°F</button>
+      </div>
+    </div>
+
+    <!-- ── Recent searches ──────────────────────────────── -->
+    <div id="recents" class="recents" role="list" aria-label="Recent searches"></div>
+
+    <!-- ── Error ─────────────────────────────────────────── -->
+    <div id="error-box" class="error-box hidden" role="alert">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="error-msg"></span>
+    </div>
+
+    <!-- ── Welcome state ─────────────────────────────────── -->
+    <div id="welcome" class="welcome-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>
+      </svg>
+      <p class="welcome-heading">Check the weather</p>
+      <p class="welcome-sub">Search any city to see live conditions</p>
+    </div>
+
+    <!-- ── Skeleton loader ───────────────────────────────── -->
+    <div id="skeleton" class="skeleton-state hidden" aria-hidden="true">
+      <div class="skel-center">
+        <div class="skel skel-cond"></div>
+        <div class="skel skel-icon"></div>
+        <div class="skel skel-temp"></div>
+        <div class="skel skel-loc"></div>
+      </div>
+      <div class="skel-bar">
+        <div class="skel skel-stat"></div>
+        <div class="skel skel-stat"></div>
+        <div class="skel skel-stat"></div>
+        <div class="skel skel-stat"></div>
+      </div>
+    </div>
+
+    <!-- ── Weather display ──────────────────────────────── -->
+    <div id="weather-card" class="weather-display hidden">
+
+      <!-- Hero: condition → icon → temp → location -->
+      <div class="hero">
+        <div class="sun-orb" aria-hidden="true"></div>
+        <p id="weather-description" class="condition-text"></p>
+        <img id="weather-icon" src="" alt="" class="condition-icon" />
+        <div class="temperature-block">
+          <span id="temperature" class="temp-num"></span>
+          <span class="temp-degree">°</span>
+        </div>
+        <div class="highlow-row">
+          <span>H <span id="temp-high"></span>°</span>
+          <span class="highlow-sep" aria-hidden="true">·</span>
+          <span>L <span id="temp-low"></span>°</span>
+        </div>
+        <div class="location-row">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span id="city-name"></span>
+          <span class="loc-sep" aria-hidden="true">·</span>
+          <span id="local-time"></span>
+        </div>
+      </div>
+
+      <!-- Stats bar: horizontal 4-column at the bottom -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-label">Humidity</span>
+          <div class="stat-value-row">
+            <span id="humidity" class="stat-value"></span>
+            <span class="stat-unit">%</span>
+          </div>
+        </div>
+
+        <div class="stat-div" aria-hidden="true"></div>
+
+        <div class="stat-item">
+          <span class="stat-label">Feels Like</span>
+          <div class="stat-value-row">
+            <span id="feels-like" class="stat-value"></span>
+            <span class="stat-unit feels-unit">°C</span>
+          </div>
+        </div>
+
+        <div class="stat-div" aria-hidden="true"></div>
+
+        <div class="stat-item">
+          <span class="stat-label">Wind</span>
+          <div class="stat-value-row">
+            <span id="wind-speed" class="stat-value"></span>
+            <span class="stat-unit">km/h</span>
+          </div>
+        </div>
+
+        <div class="stat-div" aria-hidden="true"></div>
+
+        <div class="stat-item">
+          <span class="stat-label">UV Index</span>
+          <div class="stat-value-row">
+            <span id="uv-index" class="stat-value"></span>
+            <span id="uv-label" class="stat-unit uv-badge"></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- /weather-display -->
+
+    <!-- ── Hourly chart ─────────────────────────────────────── -->
+    <div id="chart-panel" class="chart-panel hidden">
+      <div class="chart-tabs" role="tablist">
+        <button class="chart-tab active" data-chart="temp"   role="tab">Temperature</button>
+        <button class="chart-tab"        data-chart="precip" role="tab">Precipitation</button>
+        <button class="chart-tab"        data-chart="wind"   role="tab">Wind</button>
+      </div>
+      <div class="chart-scroll" id="chart-scroll">
+        <svg id="hourly-chart" class="hourly-chart" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <!-- ── 7-day forecast ───────────────────────────────────── -->
+    <div id="forecast-strip" class="forecast-strip hidden">
+      <div id="forecast-inner" class="forecast-inner"></div>
+    </div>
+
+  </div>
+  <!-- /app-shell -->
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
